@@ -1,0 +1,84 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>{{ titulo }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Cerrar formulario" (click)="fun_cancelar()">
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="cliente-content">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Datos del cliente</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <form [formGroup]="clienteForm" (ngSubmit)="registrarCliente()">
+        <ion-text color="danger" *ngIf="mensaje">
+          <p>{{ mensaje }}</p>
+        </ion-text>
+
+        <ion-label><b>Identificación:</b></ion-label>
+        <ion-item lines="none" [class.invalid]="isInvalid('cli_identificacion')">
+          <ion-input formControlName="cli_identificacion" placeholder="Cédula o RUC"></ion-input>
+        </ion-item>
+        <ion-text color="danger" *ngIf="isInvalid('cli_identificacion')">
+          {{ getErrorMessage('cli_identificacion') }}
+        </ion-text>
+
+        <ion-label><b>Nombre:</b></ion-label>
+        <ion-item lines="none" [class.invalid]="isInvalid('cli_nombre')">
+          <ion-input formControlName="cli_nombre" placeholder="Nombres completos"></ion-input>
+        </ion-item>
+        <ion-text color="danger" *ngIf="isInvalid('cli_nombre')"> {{ getErrorMessage('cli_nombre') }} </ion-text>
+
+        <ion-label><b>Teléfono:</b></ion-label>
+        <ion-item lines="none" [class.invalid]="isInvalid('cli_telefono')">
+          <ion-input formControlName="cli_telefono" type="tel" placeholder="0999999999"></ion-input>
+        </ion-item>
+        <ion-text color="danger" *ngIf="isInvalid('cli_telefono')"> {{ getErrorMessage('cli_telefono') }} </ion-text>
+
+        <ion-label><b>Correo:</b></ion-label>
+        <ion-item lines="none" [class.invalid]="isInvalid('cli_correo')">
+          <ion-input formControlName="cli_correo" type="email" placeholder="correo@ejemplo.com"></ion-input>
+        </ion-item>
+        <ion-text color="danger" *ngIf="isInvalid('cli_correo')"> {{ getErrorMessage('cli_correo') }} </ion-text>
+
+        <ion-label><b>Dirección:</b></ion-label>
+        <ion-item lines="none" [class.invalid]="isInvalid('cli_direccion')">
+          <ion-input formControlName="cli_direccion" placeholder="Dirección completa"></ion-input>
+        </ion-item>
+        <ion-text color="danger" *ngIf="isInvalid('cli_direccion')"> {{ getErrorMessage('cli_direccion') }} </ion-text>
+
+        <ion-label><b>País:</b></ion-label>
+        <ion-item lines="none" [class.invalid]="isInvalid('cli_pais')">
+          <ion-input formControlName="cli_pais" placeholder="Ecuador"></ion-input>
+        </ion-item>
+        <ion-text color="danger" *ngIf="isInvalid('cli_pais')"> {{ getErrorMessage('cli_pais') }} </ion-text>
+
+        <ion-label><b>Ciudad:</b></ion-label>
+        <ion-item lines="none" [class.invalid]="isInvalid('cli_ciudad')">
+          <ion-input formControlName="cli_ciudad" placeholder="La Libertad"></ion-input>
+        </ion-item>
+        <ion-text color="danger" *ngIf="isInvalid('cli_ciudad')"> {{ getErrorMessage('cli_ciudad') }} </ion-text>
+
+        <ion-button expand="block" shape="round" type="submit" [disabled]="guardando">
+          <ion-spinner *ngIf="guardando" name="crescent"></ion-spinner>
+          <span *ngIf="!guardando">Registrar cliente</span>
+        </ion-button>
+        <ion-button
+          expand="block"
+          shape="round"
+          color="medium"
+          type="button"
+          (click)="fun_cancelar()"
+          [disabled]="guardando"
+        >
+          Cancelar
+        </ion-button>
+      </form>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

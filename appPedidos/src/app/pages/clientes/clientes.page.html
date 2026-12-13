@@ -1,0 +1,81 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Lista de clientes</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="abrirModalCliente()">
+        <ion-icon name="person-add-outline" slot="start"></ion-icon>
+        Agregar
+      </ion-button>
+      <ion-button color="light" (click)="cerrarSesion()">
+        <ion-icon name="log-out-outline" slot="start"></ion-icon>
+        Salir
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="encabezado">
+    <h2>Clientes registrados</h2>
+    <p>Total recibido: {{ total }}</p>
+    <p>Clientes en memoria: {{ clientes.length }}</p>
+  </div>
+
+  <!-- Indicador de carga -->
+  <div class="cargando" *ngIf="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando clientes...</p>
+  </div>
+
+  <!-- Mensaje de error -->
+  <ion-text color="danger" *ngIf="mensaje">
+    <p>{{ mensaje }}</p>
+  </ion-text>
+
+  <!-- Lista de clientes -->
+  <div *ngIf="!cargando && clientes.length > 0">
+    <ion-card *ngFor="let cliente of clientes">
+      <ion-card-header>
+        <ion-card-title> {{ cliente.cli_nombre }} </ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <p>
+          <strong>Identificación:</strong>
+          {{ cliente.cli_identificacion }}
+        </p>
+
+        <p>
+          <strong>Teléfono:</strong>
+          {{ cliente.cli_telefono }}
+        </p>
+
+        <p>
+          <strong>Correo:</strong>
+          {{ cliente.cli_correo }}
+        </p>
+
+        <p>
+          <strong>Dirección:</strong>
+          {{ cliente.cli_direccion }}
+        </p>
+
+        <p>
+          <strong>Ciudad:</strong>
+          {{ cliente.cli_ciudad }}
+        </p>
+
+        <ion-badge color="success" *ngIf="cliente.cli_activo === 1"> Activo </ion-badge>
+
+        <ion-badge color="danger" *ngIf="cliente.cli_activo !== 1"> Inactivo </ion-badge>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Cuando no existen clientes -->
+  <div class="vacio" *ngIf="!cargando && clientes.length === 0 && !mensaje">
+    <ion-text color="medium">
+      <p>No hay clientes registrados.</p>
+    </ion-text>
+  </div>
+</ion-content>

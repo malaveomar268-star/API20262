@@ -1,0 +1,234 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Productos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        [attr.aria-label]="mostrarCarrito ? 'Volver al catálogo' : 'Mostrar carrito'"
+        [attr.aria-expanded]="mostrarCarrito"
+        (click)="mostrarCarrito = !mostrarCarrito"
+      >
+        <ion-icon [name]="mostrarCarrito ? 'arrow-back-outline' : 'cart-outline'" slot="start"></ion-icon>
+        {{ mostrarCarrito ? 'Catálogo' : 'Carrito' }}
+        <ion-badge *ngIf="!mostrarCarrito && cantidadTotalCarrito > 0" color="light">
+          {{ cantidadTotalCarrito }}
+        </ion-badge>
+      </ion-button>
+      <ion-button aria-label="Actualizar productos" (click)="cargarProductos()" [disabled]="cargando">
+        <ion-icon name="refresh-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding productos-content">
+  <ion-searchbar
+    *ngIf="!mostrarCarrito"
+    [(ngModel)]="buscando"
+    placeholder="Buscar por código o nombre"
+    aria-label="Buscar productos"
+    debounce="200"
+  ></ion-searchbar>
+
+  <ion-card *ngIf="mostrarCarrito" class="carrito-card">
+    <ion-card-header>
+      <div class="producto-encabezado">
+        <ion-card-title>Carrito de compras</ion-card-title>
+        <ion-button
+          fill="clear"
+          aria-label="Cerrar carrito"
+          (click)="mostrarCarrito = false"
+        >
+          <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </div>
+    </ion-card-header>
+
+    <ion-card-content>
+      <p *ngIf="carrito.length === 0" class="carrito-vacio">
+        Aún no agregas productos al carrito.
+      </p>
+
+      <div class="linea-carrito" *ngFor="let item of carrito">
+        <div class="linea-info">
+          <strong>{{ item.producto.prod_nombre }}</strong>
+          <span>
+            {{ item.producto.prod_precio | currency:'USD':'symbol':'1.2-2' }}
+            c/u
+          </span>
+        </div>
+        <div class="controles-cantidad">
+          <ion-button
+            fill="clear"
+            [attr.aria-label]="'Disminuir cantidad de ' + item.producto.prod_nombre"
+            (click)="cambiarCantidad(item, -1)"
+          >
+            <ion-icon name="remove-circle-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+          <strong>{{ item.cantidad }}</strong>
+          <ion-button
+            fill="clear"
+            [disabled]="item.cantidad >= item.producto.prod_stock"
+            [attr.aria-label]="'Aumentar cantidad de ' + item.producto.prod_nombre"
+            (click)="cambiarCantidad(item, 1)"
+          >
+            <ion-icon name="add-circle-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+          <ion-button
+            fill="clear"
+            color="danger"
+            [attr.aria-label]="'Quitar ' + item.producto.prod_nombre + ' del carrito'"
+            (click)="quitarDelCarrito(item)"
+          >
+            <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+
+      <ion-text color="danger" *ngIf="errorClientes">
+        <p class="mensaje">{{ errorClientes }}</p>
+      </ion-text>
+      <ion-text color="medium" *ngIf="!cargandoClientes && !errorClientes && clientes.length === 0">
+        <p class="mensaje">No hay clientes activos disponibles para crear el pedido.</p>
+      </ion-text>
+      <ion-item *ngIf="carrito.length > 0">
+        <ion-select
+          [(ngModel)]="clienteSeleccionadoId"
+          label="Cliente"
+          labelPlacement="stacked"
+          placeholder="Selecciona el cliente"
+          [disabled]="cargandoClientes || clientes.length === 0"
+        >
+          <ion-select-option
+            *ngFor="let cliente of clientes"
+            [value]="cliente.cli_id"
+          >
+            {{ cliente.cli_nombre }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-item *ngIf="carrito.length > 0">
+        <ion-textarea
+          [(ngModel)]="observacionPedido"
+          label="Observación (opcional)"
+          labelPlacement="stacked"
+          placeholder="Nota para el pedido"
+          maxlength="255"
+          autoGrow="true"
+        ></ion-textarea>
+      </ion-item>
+
+      <div class="resumen-total" *ngIf="carrito.length > 0">
+        <span>Total estimado</span>
+        <strong>{{ totalCarrito | currency:'USD':'symbol':'1.2-2' }}</strong>
+      </div>
+
+      <ion-text color="danger" *ngIf="errorPedido">
+        <p class="mensaje">{{ errorPedido }}</p>
+      </ion-text>
+      <ion-text color="success" *ngIf="mensajePedido">
+        <p class="mensaje">{{ mensajePedido }}</p>
+      </ion-text>
+
+      <ion-button
+        *ngIf="carrito.length > 0"
+        expand="block"
+        (click)="confirmarPedido()"
+        [disabled]="enviandoPedido || cargandoClientes || clientes.length === 0"
+      >
+        <ion-spinner *ngIf="enviandoPedido" name="crescent"></ion-spinner>
+        <span *ngIf="!enviandoPedido">Confirmar pedido</span>
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="estado-carga" *ngIf="!mostrarCarrito && cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando productos...</p>
+  </div>
+
+  <ion-text color="danger" *ngIf="!mostrarCarrito && !cargando && errorMsg">
+    <p class="mensaje">{{ errorMsg }}</p>
+  </ion-text>
+
+  <div
+    class="estado-vacio"
+    *ngIf="!mostrarCarrito && !cargando && !errorMsg && productos.length === 0"
+  >
+    <ion-icon name="cube-outline"></ion-icon>
+    <h2>No hay productos registrados</h2>
+    <p>Cuando registres productos aparecerán aquí.</p>
+  </div>
+
+  <div
+    class="estado-vacio"
+    *ngIf="!mostrarCarrito && !cargando && !errorMsg && productos.length > 0 && productosFiltrados.length === 0"
+  >
+    <p>No se encontraron productos con esa búsqueda.</p>
+  </div>
+
+  <ng-container *ngIf="!mostrarCarrito">
+  <ion-card *ngFor="let producto of productosFiltrados" class="producto-card">
+    <img
+      *ngIf="producto.prod_imagen"
+      [src]="imagenUrl(producto.prod_imagen)"
+      [alt]="'Imagen de ' + producto.prod_nombre"
+      class="producto-imagen"
+    />
+
+    <ion-card-header>
+      <div class="producto-encabezado">
+        <div>
+          <p class="producto-codigo">Código: {{ producto.prod_codigo }}</p>
+          <ion-card-title>{{ producto.prod_nombre }}</ion-card-title>
+        </div>
+        <ion-badge [color]="productoActivo(producto) ? 'success' : 'medium'">
+          {{ productoActivo(producto) ? 'Activo' : 'Inactivo' }}
+        </ion-badge>
+      </div>
+    </ion-card-header>
+
+    <ion-card-content>
+      <p *ngIf="producto.prod_descripcion" class="producto-descripcion">
+        {{ producto.prod_descripcion }}
+      </p>
+
+      <div class="producto-detalles">
+        <span>Precio</span>
+        <strong>{{ producto.prod_precio | currency:'USD':'symbol':'1.2-2' }}</strong>
+
+        <span>Existencias</span>
+        <strong>{{ producto.prod_stock }}</strong>
+
+        <span>Stock mínimo</span>
+        <strong>{{ producto.prod_stock_minimo }}</strong>
+      </div>
+
+      <ion-badge
+        *ngIf="producto.prod_stock <= 0"
+        color="danger"
+        class="estado-stock"
+      >
+        Sin stock
+      </ion-badge>
+      <ion-badge
+        *ngIf="producto.prod_stock > 0 && stockBajo(producto)"
+        color="warning"
+        class="estado-stock"
+      >
+        Stock bajo
+      </ion-badge>
+
+      <ion-button
+        expand="block"
+        size="small"
+        class="boton-agregar"
+        [disabled]="!productoActivo(producto) || producto.prod_stock <= 0"
+        (click)="agregarAlCarrito(producto)"
+      >
+        <ion-icon name="cart-outline" slot="start"></ion-icon>
+        {{ producto.prod_stock > 0 ? 'Agregar al carrito' : 'Sin existencias' }}
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+  </ng-container>
+</ion-content>
