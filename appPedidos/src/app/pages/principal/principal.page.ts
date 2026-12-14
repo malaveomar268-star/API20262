@@ -20,4 +20,8 @@ export class PrincipalPage {
   irProductos(): void {
     void this.router.navigate(['/productos']);
   }
+
+  irCatalogo(): void {
+    void this.router.navigate(['/catalogo']);
+  }
 }
